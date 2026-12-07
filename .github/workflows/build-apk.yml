@@ -25,7 +25,7 @@ jobs:
       - name: Build Web Asset
         run: npm run build --if-present
 
-      - name: Create Web Asset Directory
+      - name: Ensure Web Asset Directory
         run: mkdir -p www
 
       - name: Install Capacitor CLI and Android
@@ -37,16 +37,20 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync
 
-      - name: Clear Gradle Cache
+      - name: Purge Gradle Cache and Locks
         run: |
           cd android
           ./gradlew --stop || true
           rm -rf ~/.gradle/caches/
+          rm -rf ~/.gradle/wrapper/
+          rm -rf .gradle/
+          rm -rf app/build/
+          find . -name "*.lock" -type f -delete
 
-      - name: Build APK
+      - name: Build APK with Fresh Dependency Resolution
         run: |
           cd android
-          ./gradlew assembleDebug --no-daemon --refresh-dependencies
+          ./gradlew assembleDebug --no-daemon --refresh-dependencies --rerun-tasks
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
