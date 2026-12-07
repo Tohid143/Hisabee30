@@ -37,18 +37,15 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync
 
-      - name: Clear Gradle Cache and Lockfiles
+      - name: Clean Gradle Cache
         run: |
-          cd android
-          ./gradlew --stop || true
-          rm -rf ~/.gradle/caches/
-          rm -rf ~/.gradle/wrapper/
-          find . -name "*.lock" -type f -delete
+          cd android && ./gradlew --stop || true
+          rm -rf ~/.gradle/caches/jars-* ~/.gradle/caches/transforms-* ~/.gradle/caches/modules-2/files-2.1/org.bouncycastle
 
       - name: Build APK
         run: |
           cd android
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon --no-build-cache --refresh-dependencies
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
