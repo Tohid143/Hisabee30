@@ -6,7 +6,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      GRADLE_USER_HOME: ${{ github.workspace }}/.gradle_isolated
+      ORG_GRADLE_JVMARGS: -Xmx2048m -Dfile.encoding=UTF-8
     steps:
       - uses: actions/checkout@v4
 
@@ -39,16 +39,18 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync
 
-      - name: Clean Build Artifacts
+      - name: Fix Gradle Permissions and Clean
         run: |
           cd android
+          chmod +x gradlew
+          ./gradlew --stop || true
           rm -rf .gradle/
           rm -rf app/build/
 
-      - name: Build APK with Isolated Cache
+      - name: Build APK Final
         run: |
           cd android
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
