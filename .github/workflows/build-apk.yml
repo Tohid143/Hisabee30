@@ -43,20 +43,20 @@ jobs:
 
       - name: Fix duplicate Kotlin stdlib dependencies
         run: |
-          node -e '
-            const fs = require("fs");
-            const path = "android/app/build.gradle";
-            let content = fs.readFileSync(path, "utf8");
-            const block = `
+          node << 'EOF'
+          const fs = require("fs");
+          const path = "android/app/build.gradle";
+          let content = fs.readFileSync(path, "utf8");
+          const block = `
 configurations.all {
     exclude group: "org.jetbrains.kotlin", module: "kotlin-stdlib-jdk7"
     exclude group: "org.jetbrains.kotlin", module: "kotlin-stdlib-jdk8"
 }
 `;
-            if (!content.includes("kotlin-stdlib-jdk8")) {
-              fs.writeFileSync(path, content + "\n" + block);
-            }
-          '
+          if (!content.includes("kotlin-stdlib-jdk8")) {
+            fs.writeFileSync(path, content + "\n" + block);
+          }
+          EOF
 
       - name: Build Debug APK
         run: |
